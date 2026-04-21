@@ -11,7 +11,7 @@ const PhoneOTPInput = ({
 }) => {
   const { verification, sendPhoneOTP, verifyPhoneOTP } = useVerification()
   
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(verification?.phoneNumber || '')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState(['', '', '', '', '', ''])
   const [loading, setLoading] = useState(false)
@@ -22,11 +22,14 @@ const PhoneOTPInput = ({
   const otpInputs = useRef([])
 
   useEffect(() => {
-    if (verification?.phoneVerified) {
+    if (verification?.phoneVerified && !verified) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVerified(true)
-      setPhone(verification.phoneNumber || '')
+      if (verification.phoneNumber && phone !== verification.phoneNumber) {
+        setPhone(verification.phoneNumber)
+      }
     }
-  }, [verification])
+  }, [verification, verified, phone])
 
   useEffect(() => {
     if (countdown > 0) {

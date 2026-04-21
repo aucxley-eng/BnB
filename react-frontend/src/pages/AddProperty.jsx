@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'sonner'
-import { Check, ChevronRight, ChevronLeft, Upload, Home, List, DollarSign, User, Calendar, Star, Shield, Camera, Phone, Mail, MessageCircle } from 'lucide-react'
+import { Check, ChevronRight, ChevronLeft, Home, List, DollarSign, User, Calendar, Star, Camera } from 'lucide-react'
 
 const NAIROBI_SUBURBS = [
   'Lavington', 'Kiambu Road', 'Ruaka', 'Ngong Road', 'Kilimani', 
@@ -205,7 +205,7 @@ function Step1({ control, errors, register }) {
   )
 }
 
-function Step2({ control, register }) {
+function Step2({ register }) {
   const [selectedAmenities, setSelectedAmenities] = useState([])
   
   const toggleAmenity = (amenityId) => {
@@ -475,14 +475,14 @@ export default function AddProperty() {
     if (currentStep > 1) setCurrentStep(currentStep - 1)
   }
   
-  const onSubmit = async (data) => {
+  const onSubmit = async () => {
     setLoading(true)
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000))
       toast.success('Application submitted successfully! We\'ll be in touch soon.')
       navigate('/')
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
@@ -505,7 +505,7 @@ export default function AddProperty() {
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8">
             {currentStep === 1 && <Step1 control={control} errors={errors} register={register} />}
-            {currentStep === 2 && <Step2 control={control} register={register} />}
+            {currentStep === 2 && <Step2 register={register} />}
             {currentStep === 3 && <Step3 register={register} />}
             {currentStep === 4 && <Step4 register={register} errors={errors} />}
             

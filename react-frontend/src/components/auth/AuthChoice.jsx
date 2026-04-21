@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { Mail, ArrowRight, Loader2 } from 'lucide-react'
 
@@ -12,9 +11,6 @@ const AuthChoice = ({
   checkOut,
   guests 
 }) => {
-  const { signIn } = useAuth()
-  const navigate = useNavigate()
-  
   const [mode, setMode] = useState(null)  // 'google', 'email', 'guest'
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
@@ -25,7 +21,7 @@ const AuthChoice = ({
     setError('')
 
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           queryParams: {
@@ -43,38 +39,6 @@ const AuthChoice = ({
       }
     } catch (err) {
       setError(err.message)
-      setLoading(false)
-    }
-  }
-
-  const handleEmailContinue = async () => {
-    if (!email) {
-      setError('Please enter your email')
-      return
-    }
-
-    if (!email.includes('@')) {
-      setError('Please enter a valid email')
-      return
-    }
-
-    setLoading(true)
-    setError('')
-
-    try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password: 'guest_booking_temp_' + Date.now()
-      })
-
-      if (!signInError && data?.user) {
-        navigate(`/property/${property?.id}?check_in=${checkIn}&check_out=${checkOut}&guests=${guests}&step=details`)
-      } else {
-        setMode('guest')
-      }
-    } catch (err) {
-      setMode('guest')
-    } finally {
       setLoading(false)
     }
   }

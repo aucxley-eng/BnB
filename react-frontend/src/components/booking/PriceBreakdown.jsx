@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { Calculator, Info, Percent, Zap, Tag } from 'lucide-react'
 
+const discountRates = { platinum: 0.20, gold: 0.15, silver: 0.10, bronze: 0.05 }
+const discountLabels = { platinum: 'Platinum', gold: 'Gold', silver: 'Silver', bronze: 'Bronze' }
+
 const PriceBreakdown = ({ 
   property, 
   nights = 1,
-  guestCount = 1,
   loyaltyTier = 'bronze',
   promoCode,
   showBreakdown = true,
@@ -21,7 +23,6 @@ const PriceBreakdown = ({
     let subtotal = basePrice + cleaningFee + serviceFee
     
     // Loyalty discount
-    const discountRates = { platinum: 0.20, gold: 0.15, silver: 0.10, bronze: 0.05 }
     const loyaltyDiscount = subtotal * (discountRates[loyaltyTier] || 0)
     
     // After loyalty discount
@@ -170,7 +171,7 @@ const PriceBreakdown = ({
             <div className="flex items-center justify-between text-sm text-green-600">
               <span className="flex items-center gap-1">
                 <Percent className="w-4 h-4" />
-                {discountLabels[loyaltyTier]} Discount ({[discountRates][loyaltyTier] * 100}%)
+                {discountLabels[loyaltyTier]} Discount ({discountRates[loyaltyTier] * 100}%)
               </span>
               <span>-{property.currency || 'KES'} {pricing.loyaltyDiscount.toLocaleString()}</span>
             </div>
@@ -252,8 +253,5 @@ const PriceBreakdown = ({
     </div>
   )
 }
-
-const discountRates = { platinum: 0.20, gold: 0.15, silver: 0.10, bronze: 0.05 }
-const discountLabels = { platinum: 'Platinum', gold: 'Gold', silver: 'Silver', bronze: 'Bronze' }
 
 export default PriceBreakdown

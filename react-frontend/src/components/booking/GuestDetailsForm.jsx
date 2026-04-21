@@ -7,9 +7,6 @@ const GuestDetailsForm = ({
   checkIn,
   checkOut,
   nights,
-  guests = 1,
-  basePrice,
-  loyaltyTier = 'bronze',
   onContinue,
   onBack 
 }) => {
@@ -76,9 +73,6 @@ const GuestDetailsForm = ({
       setLoading(false)
     }
   }
-
-  const discountRates = { platinum: 0.20, gold: 0.15, silver: 0.10, bronze: 0.05 }
-  const userDiscount = discountRates[loyaltyTier] || 0
 
   return (
     <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">

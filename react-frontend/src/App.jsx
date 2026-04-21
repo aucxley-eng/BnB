@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Toaster, toast } from 'sonner'
+import { Toaster } from 'sonner'
 import Layout from './components/Layout'
 import LoadingSpinner from './components/LoadingSpinner'
 

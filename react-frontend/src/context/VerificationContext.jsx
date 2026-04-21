@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { useContext, useEffect, useState, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { VerificationContext, formatKenyaPhone, generateOTP } from './VerificationContextInstance'
 
-const VerificationContext = createContext({})
-
+// eslint-disable-next-line react-refresh/only-export-components
 export const useVerification = () => useContext(VerificationContext)
 
 export const VerificationProvider = ({ children, user }) => {
@@ -15,6 +15,21 @@ export const VerificationProvider = ({ children, user }) => {
     loading: true
   })
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
+  const logSecurityAction = useCallback(async (action, metadata = {}) => {
+    if (!user?.id) return
+
+    try {
+      await supabase.from('security_logs').insert({
+        user_id: user.id,
+        action,
+        metadata: { ...metadata, timestamp: new Date().toISOString() }
+      })
+    } catch (error) {
+      console.error('Error logging security action:', error)
+    }
+  }, [user?.id])
+
   const fetchVerification = useCallback(async (userId) => {
     if (!userId) {
       setVerification(prev => ({ ...prev, loading: false }))
@@ -22,7 +37,7 @@ export const VerificationProvider = ({ children, user }) => {
     }
 
     try {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from('identity_verifications')
         .select('*')
         .eq('user_id', userId)
@@ -47,15 +62,21 @@ export const VerificationProvider = ({ children, user }) => {
   }, [])
 
   useEffect(() => {
-    fetchVerification(user?.id)
+    if (user?.id) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      fetchVerification(user.id)
+    } else {
+      setVerification(prev => ({ ...prev, loading: false }))
+    }
   }, [user?.id, fetchVerification])
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const sendPhoneOTP = useCallback(async (phoneNumber) => {
     try {
       const formattedPhone = formatKenyaPhone(phoneNumber)
       const otp = generateOTP()
       
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('identity_verifications')
         .upsert({
           user_id: user?.id,
@@ -77,8 +98,9 @@ export const VerificationProvider = ({ children, user }) => {
       console.error('Error sending OTP:', error)
       return { success: false, error: error.message }
     }
-  }, [user?.id])
+  }, [user?.id, logSecurityAction])
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const verifyPhoneOTP = useCallback(async (otp) => {
     try {
       const { data, error } = await supabase
@@ -128,21 +150,7 @@ export const VerificationProvider = ({ children, user }) => {
       console.error('Error verifying OTP:', error)
       return { success: false, error: error.message }
     }
-  }, [user?.id])
-
-  const logSecurityAction = useCallback(async (action, metadata = {}) => {
-    if (!user?.id) return
-
-    try {
-      await supabase.from('security_logs').insert({
-        user_id: user.id,
-        action,
-        metadata: { ...metadata, timestamp: new Date().toISOString() }
-      })
-    } catch (error) {
-      console.error('Error logging security action:', error)
-    }
-  }, [user?.id])
+  }, [user?.id, logSecurityAction])
 
   const value = {
     verification,
@@ -157,21 +165,3 @@ export const VerificationProvider = ({ children, user }) => {
     </VerificationContext.Provider>
   )
 }
-
-function formatKenyaPhone(phone) {
-  let cleaned = phone.replace(/\D/g, '')
-  
-  if (cleaned.startsWith('0')) {
-    cleaned = '254' + cleaned.slice(1)
-  } else if (!cleaned.startsWith('254')) {
-    cleaned = '254' + cleaned
-  }
-  
-  return '+' + cleaned
-}
-
-function generateOTP() {
-  return Math.floor(100000 + Math.random() * 900000).toString()
-}
-
-export default VerificationContext

@@ -1,14 +1,11 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Search, MapPin, Star, Wifi, Car, Utensils, Waves, Flame, Calendar, Users, Filter, X, ChevronLeft, ChevronRight } from 'lucide-react'
-import WhatsAppButton from '../components/WhatsAppButton'
+import { Search, Star, Wifi, Car, Utensils, Waves, Flame, Filter, X } from 'lucide-react'
 
 const NAIROBI_SUBURBS = [
   'Lavington', 'Kiambu Road', 'Ruaka', 'Ngong Road', 'Kilimani', 
   'Karen', 'Runda', 'Westlands', 'Kileleshwa', 'Muthaiga', 'Eastleigh'
 ]
-
-const PROPERTY_TYPES = ['Apartment', 'House', 'Villa', 'Studio', 'Bungalow', 'Cottage']
 
 const CATEGORIES = [
   { id: 'all', name: 'All', icon: '🏠' },
@@ -38,6 +35,7 @@ const MOCK_PROPERTIES = [
     superhost: true,
     guestFavorite: true,
     instantBook: true,
+    category: 'modern'
   },
   {
     id: '2',
@@ -55,6 +53,7 @@ const MOCK_PROPERTIES = [
     superhost: true,
     guestFavorite: false,
     instantBook: false,
+    category: 'modern'
   },
   {
     id: '3',
@@ -72,6 +71,7 @@ const MOCK_PROPERTIES = [
     superhost: true,
     guestFavorite: true,
     instantBook: true,
+    category: 'pools'
   },
   {
     id: '4',
@@ -89,6 +89,7 @@ const MOCK_PROPERTIES = [
     superhost: false,
     guestFavorite: true,
     instantBook: true,
+    category: 'countryside'
   },
   {
     id: '5',
@@ -106,6 +107,7 @@ const MOCK_PROPERTIES = [
     superhost: true,
     guestFavorite: false,
     instantBook: true,
+    category: 'modern'
   },
   {
     id: '6',
@@ -123,6 +125,7 @@ const MOCK_PROPERTIES = [
     superhost: true,
     guestFavorite: true,
     instantBook: true,
+    category: 'beachfront'
   },
   {
     id: '7',
@@ -140,6 +143,7 @@ const MOCK_PROPERTIES = [
     superhost: false,
     guestFavorite: true,
     instantBook: false,
+    category: 'lakefront'
   },
   {
     id: '8',
@@ -157,6 +161,7 @@ const MOCK_PROPERTIES = [
     superhost: false,
     guestFavorite: false,
     instantBook: true,
+    category: 'modern'
   },
 ]
 
@@ -182,9 +187,6 @@ function AmenityIcon({ amenity }) {
 }
 
 function PropertyCard({ property, index }) {
-  const [currentImage, setCurrentImage] = useState(0)
-  const images = [property.image]
-  
   return (
     <div className="group animate-fade-in" style={{ animationDelay: `${index * 50}ms` }}>
       <Link to={`/property/${property.id}`} className="block">
@@ -264,7 +266,7 @@ function PropertyCard({ property, index }) {
               href={`tel:0701829620`}
               className="p-2 rounded-lg bg-primary hover:bg-primary-dark transition"
             >
-              <Phone className="w-4 h-4 text-white" />
+              <PhoneIcon className="w-4 h-4 text-white" />
             </a>
           </div>
         </div>
@@ -289,7 +291,7 @@ function MessageCircle({ className }) {
   )
 }
 
-function Phone({ className }) {
+function PhoneIcon({ className }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -305,10 +307,12 @@ export default function Home() {
   const [selectedAmenities, setSelectedAmenities] = useState([])
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [showFilters, setShowFilters] = useState(false)
-  const [currentPage, setCurrentPage] = useState(0)
   
   const filteredProperties = useMemo(() => {
     return MOCK_PROPERTIES.filter(property => {
+      if (selectedCategory !== 'all' && property.category !== selectedCategory) {
+        return false
+      }
       if (searchQuery && !property.title.toLowerCase().includes(searchQuery.toLowerCase()) && 
           !property.subtitle.toLowerCase().includes(searchQuery.toLowerCase())) {
         return false
@@ -330,7 +334,7 @@ export default function Home() {
       }
       return true
     })
-  }, [searchQuery, selectedSuburb, priceRange, selectedBedrooms, selectedAmenities])
+  }, [selectedCategory, searchQuery, selectedSuburb, priceRange, selectedBedrooms, selectedAmenities])
   
   const toggleAmenity = (amenity) => {
     setSelectedAmenities(prev => 
@@ -346,10 +350,10 @@ export default function Home() {
     setPriceRange([0, 50000])
     setSelectedBedrooms('')
     setSelectedAmenities([])
-    setCurrentPage(0)
+    setSelectedCategory('all')
   }
   
-  const hasActiveFilters = searchQuery || selectedSuburb || priceRange[0] > 0 || priceRange[1] < 50000 || selectedBedrooms || selectedAmenities.length > 0
+  const hasActiveFilters = searchQuery || selectedSuburb || priceRange[0] > 0 || priceRange[1] < 50000 || selectedBedrooms || selectedAmenities.length > 0 || selectedCategory !== 'all'
   
   return (
     <div className="min-h-screen bg-beige-light">

@@ -1,12 +1,18 @@
+import { useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { CheckCircle, Calendar, MapPin, MessageCircle, Phone, Download, Share2, Home } from 'lucide-react'
+import { CheckCircle, MapPin, MessageCircle, Phone, Download, Share2, Home } from 'lucide-react'
+
+// Move the impure reference generator outside or use a stable way
+const generateBookingReference = () => 'FNB-' + Math.random().toString(36).substring(2, 8).toUpperCase()
 
 export default function BookingConfirmation() {
   const { id } = useParams()
   
+  const reference = useMemo(() => generateBookingReference(), [])
+
   const booking = {
     id,
-    reference: 'FNB-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+    reference,
     property: 'Cozy Lavington Apartment',
     location: 'Lavington, Nairobi',
     checkIn: 'April 22, 2026',

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { MapPin, Search, Loader2, X, MapPinned } from 'lucide-react'
 import { searchLocations, extractAddressComponents } from '../../lib/mapbox'
 

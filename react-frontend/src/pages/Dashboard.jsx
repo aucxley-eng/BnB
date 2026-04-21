@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { 
-  Home, Calendar, CreditCard, BarChart3, Plus, Search, Filter, 
-  Download, Check, X, Eye, Edit, Trash2, MessageCircle, Phone,
-  TrendingUp, DollarSign, Building2, Users, Star, ArrowUpRight, ArrowDownRight
+  Home, Calendar, BarChart3, Plus, Search, 
+  Download, Check, X, Eye, Edit, MessageCircle,
+  TrendingUp, DollarSign, Building2, Users, ArrowUpRight, ArrowDownRight
 } from 'lucide-react'
 
 const TABS = [
@@ -60,7 +60,8 @@ const MOCK_ANALYTICS = {
   ],
 }
 
-function StatCard({ icon: Icon, label, value, change, prefix = 'KSh ' }) {
+function StatCard({ icon, label, value, change, prefix = 'KSh ' }) {
+  const Icon = icon
   return (
     <div className="bg-white rounded-xl shadow-sm p-6">
       <div className="flex items-start justify-between">

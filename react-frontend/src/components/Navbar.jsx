@@ -7,7 +7,6 @@ const WHATSAPP = '254701829620'
 const PHONE = '0701829620'
 
 export default function Navbar({ user, setUser }) {
-  const [isOpen, setIsOpen] = useState(false)
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const location = useLocation()
   

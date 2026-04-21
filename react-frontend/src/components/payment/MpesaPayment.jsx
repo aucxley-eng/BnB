@@ -5,8 +5,7 @@ import { initiateSTKPush, formatMpesaPhone, isValidMpesaPhone, formatKES } from 
 const MpesaPayment = ({ 
   amount, 
   bookingRef, 
-  onSuccess, 
-  onError 
+  onSuccess 
 }) => {
   const [phone, setPhone] = useState('')
   const [loading, setLoading] = useState(false)
