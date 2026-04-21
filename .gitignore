@@ -31,4 +31,4 @@ coverage/
 
 # Misc
 *.bak
-*.tmp
+*.tmpreact-frontend/.env
